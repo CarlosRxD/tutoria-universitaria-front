@@ -1,0 +1,112 @@
+<!-- Botón de sincronización (arriba de las tarjetas) -->
+<div class="sync-bar">
+  <button mat-raised-button
+          class="btn-sync"
+          (click)="sincronizarDesdeEspejo()"
+          [disabled]="sincronizando"
+          matTooltip="Actualizar docentes y alumnos desde la base de datos académica">
+    <mat-icon>{{ sincronizando ? 'hourglass_empty' : 'sync' }}</mat-icon>
+    {{ sincronizando ? 'Sincronizando...' : 'Sincronizar BD Académica' }}
+  </button>
+  <span class="sync-info" *ngIf="!sincronizando">
+    <mat-icon>info</mat-icon>
+    Los datos se sincronizan automáticamente los domingos a las 23:00
+  </span>
+</div>
+
+<!-- Tarjetas resumen -->
+<div class="stats-row">
+  <div class="stat-card">
+    <mat-icon class="stat-icon stat-icon--blue">person</mat-icon>
+    <div class="stat-body">
+      <span class="stat-value">{{ totalDocentes }}</span>
+      <span class="stat-label">Docentes activos</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <mat-icon class="stat-icon stat-icon--green">people</mat-icon>
+    <div class="stat-body">
+      <span class="stat-value">{{ totalAlumnos }}</span>
+      <span class="stat-label">Alumnos</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <mat-icon class="stat-icon stat-icon--purple">assignment</mat-icon>
+    <div class="stat-body">
+      <span class="stat-value">{{ totalAsignaciones }}</span>
+      <span class="stat-label">Asignaciones ({{ periodo }})</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <mat-icon class="stat-icon stat-icon--orange">warning</mat-icon>
+    <div class="stat-body">
+      <span class="stat-value">{{ sinTutor }}</span>
+      <span class="stat-label">Sin tutor aún</span>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla: carga de tutorados por docente -->
+<div class="card">
+  <h3 class="card-title">Carga de tutorados por docente</h3>
+
+  <div *ngIf="cargaLoading" class="loading-container">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <mat-table *ngIf="!cargaLoading" [dataSource]="docentesDataSource">
+
+    <ng-container matColumnDef="nombre">
+      <mat-header-cell *matHeaderCellDef>Docente</mat-header-cell>
+      <mat-cell *matCellDef="let d">{{ d.nombreCompleto }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="carrera">
+      <mat-header-cell *matHeaderCellDef>Carrera</mat-header-cell>
+      <mat-cell *matCellDef="let d">{{ d.carreraPrincipal ?? '—' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="carga">
+      <mat-header-cell *matHeaderCellDef>Tutorados</mat-header-cell>
+      <mat-cell *matCellDef="let d">
+        <div class="carga-wrap">
+          <mat-progress-bar mode="determinate" [value]="(d.tutoradosActuales / d.maxTutorados) * 100"></mat-progress-bar>
+          <span class="carga-num">{{ d.tutoradosActuales }} / {{ d.maxTutorados }}</span>
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let d">
+        <span class="chip chip--{{ d.estado.toLowerCase() }}">{{ d.estado }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="docenteCols"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: docenteCols;"></mat-row>
+  </mat-table>
+
+  <p *ngIf="!cargaLoading && docentesDataSource.length === 0" class="sin-datos">
+    No hay docentes activos para este periodo.
+  </p>
+</div>
+
+<!-- Tipos de asignación -->
+<div class="card">
+  <h3 class="card-title">Tipos de asignación</h3>
+
+  <p *ngIf="tiposResumen.length === 0 && !cargaLoading" class="sin-datos">
+    No hay asignaciones para este periodo.
+  </p>
+
+  <div class="tipos-grid" *ngIf="tiposResumen.length > 0">
+    <div class="tipo-card" *ngFor="let t of tiposResumen">
+      <span class="chip chip--{{ t.clase }}">{{ t.etiqueta }}</span>
+      <span class="tipo-count">{{ t.cantidad }}</span>
+    </div>
+  </div>
+</div>

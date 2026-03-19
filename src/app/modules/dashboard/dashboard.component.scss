@@ -1,0 +1,166 @@
+// ─── Barra de sincronización ───────────────────────────────
+.sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 16px 24px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn-sync {
+  background: #fff !important;
+  color: #667eea !important;
+  font-weight: 600;
+  padding: 0 24px;
+  height: 44px;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: #f0f4ff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  &:disabled {
+    background: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed;
+  }
+
+  mat-icon {
+    margin-right: 8px;
+    animation: rotate 2s linear infinite;
+  }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.btn-sync:not(:disabled) mat-icon {
+  animation: none;
+}
+
+.sync-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// ─── Fila de tarjetas ───────────────────────────────────────
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+}
+
+.stat-icon {
+  font-size: 26px !important;
+  width: 52px  !important;
+  height: 52px !important;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &--blue   { background: #dbeafe; color: #2563eb; }
+  &--green  { background: #d1fae5; color: #16a34a; }
+  &--purple { background: #ede9fe; color: #7c3aed; }
+  &--orange { background: #ffedd5; color: #ea580c; }
+}
+
+.stat-body  { display: flex; flex-direction: column; }
+.stat-value { font-size: 1.7rem; font-weight: 700; color: #1e293b; line-height: 1.2; }
+.stat-label { font-size: 0.82rem; color: #64748b; margin-top: 2px; }
+
+// ─── Card ───────────────────────────────────────────────────
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.card-title { margin: 0 0 16px; font-size: 1.05rem; font-weight: 600; color: #1e293b; }
+
+// ─── Tabla ──────────────────────────────────────────────────
+mat-header-row {
+  background: #1e3a5f;
+  mat-header-cell { color: #fff !important; font-weight: 600; font-size: 0.82rem; text-transform: uppercase; }
+}
+mat-row:hover { background: #eef2ff; }
+
+// ─── Barra carga ────────────────────────────────────────────
+.carga-wrap { display: flex; align-items: center; gap: 10px; width: 100%; }
+.carga-wrap mat-progress-bar { flex: 1; }
+.carga-num { font-size: 0.82rem; color: #475569; white-space: nowrap; }
+
+// ─── Chips ──────────────────────────────────────────────────
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &--activo      { background: #d1fae5; color: #065f46; }
+  &--sabatico    { background: #fef3c7; color: #92400e; }
+  &--inhabil     { background: #fce7f3; color: #9d174d; }
+  &--baja        { background: #f1f5f9; color: #64748b; }
+  &--eleccion    { background: #dbeafe; color: #1e40af; }
+  &--continuidad { background: #d1fae5; color: #065f46; }
+  &--aleatorio   { background: #ede9fe; color: #6b21a8; }
+}
+
+// ─── Tipos grid ─────────────────────────────────────────────
+.tipos-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.tipo-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 150px;
+}
+.tipo-count { font-size: 1.6rem; font-weight: 700; color: #1e293b; }
+
+// ─── Estados ────────────────────────────────────────────────
+.loading-container { display: flex; justify-content: center; padding: 48px 0; }
+.sin-datos { text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 24px 0; margin: 0; }

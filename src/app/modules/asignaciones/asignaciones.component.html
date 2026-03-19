@@ -1,0 +1,85 @@
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Asignaciones – {{ periodo }}</h3>
+    <div class="actions">
+      <!-- Botón: Iniciar Cambio de Tutor -->
+      <button *ngIf="!periodoCambioAbierto"
+              mat-raised-button
+              style="background-color: #10b981; color: white;"
+              (click)="abrirPeriodoCambio()"
+              [disabled]="procesando">
+        <mat-icon>play_circle_filled</mat-icon>
+        Iniciar Cambio de Tutor
+      </button>
+
+      <!-- Botón: Cerrar Cambio de Tutor -->
+      <button *ngIf="periodoCambioAbierto"
+              mat-raised-button
+              class="btn-primary"
+              (click)="cerrarPeriodoCambio()"
+              [disabled]="procesando">
+        <mat-icon>gavel</mat-icon>
+        {{ procesando ? 'Procesando…' : 'Cerrar Cambio de Tutor' }}
+      </button>
+
+      <!-- Botón: Enviar Oficios (al inicio del semestre) -->
+      <button mat-raised-button
+              class="btn-secondary"
+              (click)="enviarTodosOficios()"
+              [disabled]="procesando"
+              matTooltip="Enviar oficios de asignación (inicio de semestre)">
+        <mat-icon>mail</mat-icon>
+        Enviar Oficios
+      </button>
+
+      <!-- ✅ NUEVO: Botón de Constancias (al final del semestre) -->
+      <button mat-raised-button
+              style="background-color: #8b5cf6; color: white;"
+              (click)="enviarConstancias()"
+              [disabled]="procesando"
+              matTooltip="Enviar constancias de participación (fin de semestre)">
+        <mat-icon>workspace_premium</mat-icon>
+        Enviar Constancias
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container"><mat-spinner></mat-spinner></div>
+
+  <mat-table *ngIf="!loading" [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="alumno">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Alumno</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.nombreAlumno }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="matricula">
+      <mat-header-cell *matHeaderCellDef>Matrícula</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.matriculaAlumno ?? '—' }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="docente">
+      <mat-header-cell *matHeaderCellDef>Tutor</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.nombreDocente }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="tipo">
+      <mat-header-cell *matHeaderCellDef>Tipo</mat-header-cell>
+      <mat-cell *matCellDef="let a">
+        <span class="chip chip--{{ tipoCss(a.tipo) }}">{{ tipoEtiqueta(a.tipo) }}</span>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let a">
+        <span class="chip chip--{{ a.estado.toLowerCase() }}">{{ a.estado }}</span>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="fecha">
+      <mat-header-cell *matHeaderCellDef>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.fechaAsignacion | date:'dd/MM/yyyy HH:mm' }}</mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+  </mat-table>
+
+  <p *ngIf="!loading && dataSource?.data?.length === 0" class="sin-datos">No hay asignaciones para este periodo.</p>
+  <mat-paginator *ngIf="!loading" [pageSize]="15" [pageSizeOptions]="[10,15,25,50]" showFirstLastButtons></mat-paginator>
+</div>

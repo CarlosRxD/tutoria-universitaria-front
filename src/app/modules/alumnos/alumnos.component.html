@@ -1,0 +1,65 @@
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Alumnos</h3>
+    <div class="filters">
+      <mat-form-field appearance="outline" class="field-md">
+        <mat-label>Carrera</mat-label>
+        <mat-select (selectionChange)="filtrarCarrera($event.value)">
+          <mat-option value="">Todas las carreras</mat-option>
+          <mat-option *ngFor="let c of carreras" [value]="c">
+            <span class="badge-carrera" [style]="getCarreraStyle(c)">{{ c }}</span>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field-md">
+        <mat-label>Buscar nombre o matrícula</mat-label>
+        <input matInput [(ngModel)]="searchQuery" (input)="onSearch($event)">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container"><mat-spinner></mat-spinner></div>
+
+  <mat-table *ngIf="!loading" [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="nombre">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.nombreCompleto }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="matricula">
+      <mat-header-cell *matHeaderCellDef>Matrícula</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.matriculaActiva ?? '—' }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="carrera">
+      <mat-header-cell *matHeaderCellDef>Carrera</mat-header-cell>
+      <mat-cell *matCellDef="let a">
+        <span *ngIf="a.carreraActual" class="badge-carrera" [style]="getCarreraStyle(a.carreraActual)">
+          {{ a.carreraActual }}
+        </span>
+        <span *ngIf="!a.carreraActual">—</span>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="semestre">
+      <mat-header-cell *matHeaderCellDef>Semestre</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.semestreActual ?? '—' }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="correo">
+      <mat-header-cell *matHeaderCellDef>Correo</mat-header-cell>
+      <mat-cell *matCellDef="let a">{{ a.correo ?? '—' }}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="tutor">
+      <mat-header-cell *matHeaderCellDef>Tutor actual</mat-header-cell>
+      <mat-cell *matCellDef="let a">
+        <span *ngIf="tutoresMap[a.id]">{{ tutoresMap[a.id] }}</span>
+        <span *ngIf="!tutoresMap[a.id]" class="sin-tutor">Sin tutor</span>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+  </mat-table>
+
+  <p *ngIf="!loading && dataSource?.data?.length === 0" class="sin-datos">No hay alumnos.</p>
+  <mat-paginator *ngIf="!loading" [pageSize]="10" [pageSizeOptions]="[5,10,25,50]" showFirstLastButtons></mat-paginator>
+</div>

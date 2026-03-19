@@ -1,0 +1,168 @@
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Docentes</h3>
+    <div class="filters">
+      <mat-form-field appearance="outline" class="field-sm">
+        <mat-label>Estado</mat-label>
+        <mat-select [(ngModel)]="estadoFiltro" (selectionChange)="filtrarPorEstado($event.value)">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="ACTIVO"><span class="badge-estado" [style]="getEstadoStyle('ACTIVO')">Activo</span></mat-option>
+          <mat-option value="SABATICO"><span class="badge-estado" [style]="getEstadoStyle('SABATICO')">Sabático</span></mat-option>
+          <mat-option value="INHABIL"><span class="badge-estado" [style]="getEstadoStyle('INHABIL')">Inhábil</span></mat-option>
+          <mat-option value="BAJA"><span class="badge-estado" [style]="getEstadoStyle('BAJA')">Baja</span></mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field-sm">
+        <mat-label>Buscar nombre</mat-label>
+        <input matInput [(ngModel)]="searchQuery" (input)="applyFilter($event)">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container"><mat-spinner></mat-spinner></div>
+
+  <mat-table *ngIf="!loading" [dataSource]="dataSource" matSort>
+
+    <ng-container matColumnDef="nombre">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</mat-header-cell>
+      <mat-cell *matCellDef="let d">{{ d.nombreCompleto }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="correo">
+      <mat-header-cell *matHeaderCellDef>Correo</mat-header-cell>
+      <mat-cell *matCellDef="let d">
+        <span *ngIf="editingId !== d.id">{{ d.correo }}</span>
+        <mat-form-field *ngIf="editingId === d.id" appearance="outline" class="edit-input">
+          <input matInput [(ngModel)]="d.correo">
+        </mat-form-field>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="carrera">
+      <mat-header-cell *matHeaderCellDef>Carrera</mat-header-cell>
+      <mat-cell *matCellDef="let d">
+        <span *ngIf="d.carreraPrincipal" class="badge-carrera" [style]="getCarreraStyle(d.carreraPrincipal)">
+          {{ d.carreraPrincipal }}
+        </span>
+        <span *ngIf="!d.carreraPrincipal">—</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let d">
+
+        <span *ngIf="editingId !== d.id" class="badge-estado" [style]="getEstadoStyle(d.estado)">
+          {{ d.estado }}
+        </span>
+
+        <mat-form-field *ngIf="editingId === d.id" appearance="outline" class="edit-input">
+          <mat-select [(ngModel)]="d.estado">
+            <mat-option value="ACTIVO"><span class="badge-estado" [style]="getEstadoStyle('ACTIVO')">Activo</span></mat-option>
+            <mat-option value="SABATICO"><span class="badge-estado" [style]="getEstadoStyle('SABATICO')">Sabático</span></mat-option>
+            <mat-option value="INHABIL"><span class="badge-estado" [style]="getEstadoStyle('INHABIL')">Inhábil</span></mat-option>
+            <mat-option value="BAJA"><span class="badge-estado" [style]="getEstadoStyle('BAJA')">Baja</span></mat-option>
+          </mat-select>
+        </mat-form-field>
+
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="tutorados">
+      <mat-header-cell *matHeaderCellDef>Tutorados</mat-header-cell>
+      <mat-cell *matCellDef="let d">
+
+        <button mat-button [matMenuTriggerFor]="tutoradosMenu"
+                [disabled]="!d.listaTutorados || d.listaTutorados.length === 0"
+                class="btn-tutorados"
+                [style.color]="(d.listaTutorados?.length || 0) >= d.maxTutorados ? '#ef4444' : '#1e293b'"
+                [style.font-weight]="(d.listaTutorados?.length || 0) >= d.maxTutorados ? 'bold' : 'normal'">
+          {{ d.listaTutorados?.length || 0 }} / {{ d.maxTutorados }}
+          <mat-icon class="icono-dropdown">arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #tutoradosMenu="matMenu" class="menu-alumnos-dropdown">
+          <div class="menu-titulo">Alumnos asignados ({{ d.listaTutorados?.length }})</div>
+          <hr class="menu-divisor">
+
+          <div *ngFor="let a of d.listaTutorados" class="alumno-item">
+            <div class="alumno-nombre">{{ a.nombre }}</div>
+            <span class="badge-carrera badge-sm" [style]="getCarreraStyle(a.carrera)">
+              {{ a.carrera || 'Sin carrera' }}
+            </span>
+          </div>
+        </mat-menu>
+
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</mat-header-cell>
+      <mat-cell *matCellDef="let d" class="col-acciones">
+
+        <div class="acciones-wrapper" *ngIf="editingId !== d.id">
+
+          <button mat-icon-button
+                  color="primary"
+                  matTooltip="Editar docente"
+                  (click)="iniciarEdicion(d)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button mat-icon-button
+                  matTooltip="Descargar Oficio"
+                  (click)="descargarOficio(d.id)"
+                  [disabled]="d.estado !== 'ACTIVO'">
+            <mat-icon>picture_as_pdf</mat-icon>
+          </button>
+          <button mat-icon-button
+                  matTooltip="Enviar Oficio"
+                  (click)="enviarOficio(d.id)"
+                  [disabled]="d.estado !== 'ACTIVO'">
+            <mat-icon>send</mat-icon>
+          </button>
+
+          <button mat-icon-button
+                  matTooltip="Descargar Constancia"
+                  (click)="descargarConstancia(d.id)"
+                  [disabled]="d.estado !== 'ACTIVO'"
+                  class="btn-constancia">
+            <mat-icon>workspace_premium</mat-icon>
+          </button>
+          <button mat-icon-button
+                  matTooltip="Enviar Constancia"
+                  (click)="enviarConstancia(d.id)"
+                  [disabled]="d.estado !== 'ACTIVO'"
+                  class="btn-constancia">
+            <mat-icon>mark_email_read</mat-icon>
+          </button>
+        </div>
+
+        <div class="acciones-wrapper" *ngIf="editingId === d.id">
+          <button mat-icon-button
+                  class="btn-guardar"
+                  matTooltip="Guardar cambios"
+                  (click)="guardarEdicion(d)">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+
+          <button mat-icon-button
+                  color="warn"
+                  matTooltip="Cancelar edición"
+                  (click)="cancelarEdicion(d)">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </div>
+
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+  </mat-table>
+
+  <p *ngIf="!loading && dataSource?.data?.length === 0" class="sin-datos">No hay docentes.</p>
+  <mat-paginator *ngIf="!loading" [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
+</div>

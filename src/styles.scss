@@ -1,1 +1,294 @@
-/* You can add global styles to this file, and also import other style files */
+/* ─── 1. CONFIGURACIÓN ANGULAR MATERIAL (SIEMPRE ARRIBA) ─── */
+@use '@angular/material' as mat;
+
+// Incluir estilos base obligatorios de Material
+@include mat.core();
+
+// Definir paletas
+$primary:   mat.define-palette(mat.$indigo-palette, 900);
+$secondary: mat.define-palette(mat.$teal-palette, 700);
+$warn:      mat.define-palette(mat.$red-palette, 600);
+
+// Crear el tema
+$theme: mat.define-light-theme((
+  color: (
+    primary:   $primary,
+    accent:    $secondary,
+    warn:      $warn
+  ),
+  typography: mat.define-typography-config(),
+  density:    0
+));
+
+// Aplicar el tema
+@include mat.all-component-themes($theme);
+
+/* ============================================================
+   ESTILOS GLOBALES DE LA APLICACIÓN
+   ============================================================ */
+
+// ─── RESET & BASE ─────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background: #f0f2f5;
+  color: #1e293b;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+// ─── LAYOUT PRINCIPAL ─────────────────────────────────────────
+.app-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+
+  // NO z-index aquí - que los hijos lo manejen
+}
+
+.app-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  transition: width 0.25s ease;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+
+  // z-index BAJO - no debe bloquear nada
+  position: relative;
+  z-index: 1;
+
+  &.collapsed { width: 64px; }
+}
+
+.app-content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  // z-index ALTO - debe estar por encima del sidebar
+  position: relative;
+  z-index: 10;
+}
+
+.app-navbar {
+  height: 64px;
+  flex-shrink: 0;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+
+  // navbar por encima de todo
+  position: relative;
+  z-index: 20;
+}
+
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+
+  // contenido clickeable
+  position: relative;
+  z-index: 10;
+}
+
+// ─── TARJETAS ─────────────────────────────────────────────────
+.card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+// ─── TABLAS MATERIAL ──────────────────────────────────────────
+mat-table, .mat-mdc-table {
+  width: 100%;
+  background: transparent;
+}
+
+.mat-mdc-header-row {
+  background: #1e3a5f !important;
+}
+
+.mat-mdc-header-cell {
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.mat-mdc-row {
+  &:hover { background: #eef2ff; }
+  border-bottom: 1px solid #e2e8f0;
+}
+
+// ─── CHIPS ────────────────────────────────────────────────────
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+
+  &--activo      { background: #d1fae5; color: #065f46; }
+  &--sabatico    { background: #fef3c7; color: #92400e; }
+  &--inhabil     { background: #fce7f3; color: #9d174d; }
+  &--baja        { background: #f1f5f9; color: #64748b; }
+
+  &--solicitado  { background: #dbeafe; color: #1e40af; }
+  &--asignado    { background: #d1fae5; color: #065f46; }
+  &--confirmado  { background: #c7d2fe; color: #3730a3; }
+
+  &--eleccion    { background: #dbeafe; color: #1e40af; }
+  &--continuidad { background: #d1fae5; color: #065f46; }
+  &--aleatorio   { background: #ede9fe; color: #6b21a8; }
+}
+
+// ─── SNACKBARS ────────────────────────────────────────────────
+.snack-exito {
+  --mdc-snackbar-container-color: #065f46;
+  --mdc-snackbar-supporting-text-color: #fff;
+  background: #065f46 !important;
+  color: #fff !important;
+}
+.snack-error {
+  --mdc-snackbar-container-color: #991b1b;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+.snack-info {
+  --mdc-snackbar-container-color: #1e40af;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+// ─── RESPONSIVE ───────────────────────────────────────────────
+@media (max-width: 768px) {
+  .app-sidebar {
+    position: absolute;
+    z-index: 1000;
+    height: 100%;
+    transform: translateX(-100%);
+    &.open { transform: translateX(0); }
+  }
+  .app-content { padding: 12px; }
+}
+
+/* ============================================================
+   🚨 CORRECCIÓN ABSOLUTA DE CLICKS 🚨
+   ============================================================ */
+
+/* Solución 1: TODOS los elementos interactivos clickeables */
+button,
+a,
+a[mat-list-item],
+.mat-mdc-list-item,
+.mdc-list-item,
+.mat-mdc-button,
+.mat-mdc-icon-button,
+.mat-mdc-select,
+.mat-mdc-option,
+.mat-mdc-menu-item,
+input,
+select,
+mat-select,
+mat-option,
+mat-nav-list a,
+.mat-mdc-focus-indicator {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 100 !important;
+}
+
+/* Solución 2: mat-nav-list debe dejar pasar clicks a sus hijos */
+mat-nav-list,
+.mat-mdc-nav-list {
+  pointer-events: none !important;
+
+  // Pero sus elementos SÍ son clickeables
+  > * {
+    pointer-events: auto !important;
+  }
+}
+
+/* Solución 3: Loading spinner no bloquea clicks */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 0;
+  width: 100%;
+  pointer-events: none !important;
+
+  mat-spinner {
+    pointer-events: auto;
+  }
+}
+
+/* Solución 4: Tablas Material clickeables */
+mat-table,
+.mat-mdc-table,
+mat-row,
+.mat-mdc-row,
+mat-cell,
+.mat-mdc-cell {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Solución 5: Form fields clickeables */
+mat-form-field,
+.mat-mdc-form-field {
+  pointer-events: auto !important;
+  z-index: 50;
+}
+
+/* Solución 6: Overlay backdrop NO debe bloquear (por si hay un modal fantasma) */
+.cdk-overlay-backdrop,
+.mat-mdc-dialog-container {
+  pointer-events: auto;
+}
+
+/* Solución 7: Router outlet debe ser transparente a clicks */
+router-outlet {
+  pointer-events: none;
+}
+
+router-outlet ~ * {
+  pointer-events: auto;
+}

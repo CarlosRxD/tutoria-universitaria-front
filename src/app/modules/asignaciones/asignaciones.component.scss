@@ -1,0 +1,25 @@
+.card { background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.07); padding:20px 24px; }
+.card-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+.card-title { margin:0; font-size:1.05rem; font-weight:600; color:#1e293b; }
+.actions { display:flex; gap:10px; }
+
+.btn-primary  { background:#1e3a5f !important; color:#fff !important; }
+.btn-primary:hover { background:#162d4a !important; }
+.btn-secondary { background:#fff !important; color:#1e3a5f !important; border:1px solid #1e3a5f !important; }
+
+button mat-icon { margin-right:6px; }
+
+mat-header-row { background:#1e3a5f; mat-header-cell { color:#fff !important; font-weight:600; font-size:.82rem; text-transform:uppercase; } }
+mat-row:hover { background:#eef2ff; }
+
+.chip { display:inline-block; padding:3px 10px; border-radius:12px; font-size:.78rem; font-weight:600; text-transform:uppercase;
+  &--solicitado  { background:#dbeafe; color:#1e40af; }
+  &--asignado    { background:#d1fae5; color:#065f46; }
+  &--confirmado  { background:#c7d2fe; color:#3730a3; }
+  &--eleccion    { background:#dbeafe; color:#1e40af; }
+  &--continuidad { background:#d1fae5; color:#065f46; }
+  &--aleatorio   { background:#ede9fe; color:#6b21a8; }
+}
+
+.loading-container { display:flex; justify-content:center; padding:48px 0; }
+.sin-datos { text-align:center; color:#94a3b8; padding:24px 0; margin:0; }
