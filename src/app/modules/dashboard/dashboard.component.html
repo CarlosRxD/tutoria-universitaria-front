@@ -82,7 +82,7 @@
     <ng-container matColumnDef="estado">
       <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
       <mat-cell *matCellDef="let d">
-        <span class="chip chip--{{ d.estado.toLowerCase() }}">{{ d.estado }}</span>
+        <span class="chip chip--{{ (d.estado || 'desconocido').toLowerCase() }}">{{ d.estado || 'SIN ESTADO' }}</span>
       </mat-cell>
     </ng-container>
 

@@ -21,7 +21,24 @@
         <mat-icon>gavel</mat-icon>
         {{ procesando ? 'Procesando…' : 'Cerrar Cambio de Tutor' }}
       </button>
+      <button mat-raised-button
+              style="background-color: #0284c7; color: white;"
+              (click)="descargarOficiosMasivo()"
+              [disabled]="procesando"
+              matTooltip="Descargar todos los oficios en un archivo ZIP">
+        <mat-icon>folder_zip</mat-icon>
+        Bajar Oficios ZIP
+      </button>
 
+      <!-- Botón: Descargar ZIP de Constancias -->
+      <button mat-raised-button
+              style="background-color: #7c3aed; color: white;"
+              (click)="descargarConstanciasMasivo()"
+              [disabled]="procesando"
+              matTooltip="Descargar todas las constancias en un archivo ZIP">
+        <mat-icon>folder_zip</mat-icon>
+        Bajar Constancias ZIP
+      </button>
       <!-- Botón: Enviar Oficios (al inicio del semestre) -->
       <button mat-raised-button
               class="btn-secondary"
@@ -68,7 +85,7 @@
     <ng-container matColumnDef="estado">
       <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
       <mat-cell *matCellDef="let a">
-        <span class="chip chip--{{ a.estado.toLowerCase() }}">{{ a.estado }}</span>
+        <span class="chip chip--{{ (a.estado || 'pendiente').toLowerCase() }}">{{ a.estado || 'PENDIENTE' }}</span>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="fecha">

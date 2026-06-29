@@ -40,7 +40,19 @@ export class ArchivoService {
     const url = `${this.url}/constancia/docente/${docenteId}/periodo/${periodo}`;
     return this.http.get(url, { responseType: 'blob' });
   }
+  descargarOficiosZip(periodo: string): Observable<Blob> {
+    return this.http.get(
+      `${this.url}/oficios-zip/periodo/${periodo}`,
+      { responseType: 'blob' }
+    );
+  }
 
+  descargarConstanciasZip(periodo: string): Observable<Blob> {
+    return this.http.get(
+      `${this.url}/constancias-zip/periodo/${periodo}`,
+      { responseType: 'blob' }
+    );
+  }
   /**
    * Envía constancia por correo a un docente específico
    */

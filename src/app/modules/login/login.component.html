@@ -1,0 +1,71 @@
+<div class="login-page">
+
+  <div class="login-card">
+
+    <!-- Logo / encabezado UNPA -->
+    <div class="login-brand">
+      <div class="brand-badge">
+        <mat-icon>school</mat-icon>
+      </div>
+      <h1 class="brand-name">UNPA</h1>
+      <p class="brand-sub">Universidad del Papaloapan  |  Campus Loma Bonita</p>
+      <p class="brand-system">Comite Institucional de Tutorias  </p>
+    </div>
+
+    <form class="login-form" (ngSubmit)="onSubmit()" novalidate>
+
+      <label class="field">
+        <span class="field-label">Correo institucional</span>
+        <div class="field-input">
+          <mat-icon class="field-icon">person</mat-icon>
+          <input type="email"
+                 name="correo"
+                 autocomplete="username"
+                 [(ngModel)]="correo"
+                 [disabled]="cargando()"
+                 placeholder="usuario@unpa.edu.mx"
+                 required>
+        </div>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Contraseña</span>
+        <div class="field-input">
+          <mat-icon class="field-icon">lock</mat-icon>
+          <input [type]="mostrarPass() ? 'text' : 'password'"
+                 name="password"
+                 autocomplete="current-password"
+                 [(ngModel)]="password"
+                 [disabled]="cargando()"
+                 placeholder="••••••••"
+                 required>
+          <button type="button"
+                  class="toggle-pass"
+                  (click)="toggleMostrarPass()"
+                  [attr.aria-label]="mostrarPass() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <mat-icon>{{ mostrarPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+      </label>
+
+      <div class="login-error" *ngIf="error()">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+
+      <button type="submit"
+              class="login-button"
+              [disabled]="cargando()">
+        <span *ngIf="!cargando()">Iniciar Sesión</span>
+        <span *ngIf="cargando()" class="loading">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </span>
+      </button>
+    </form>
+
+    <p class="login-footer">
+      © {{ 2026 }} Universidad del Papaloapan · UNPA
+    </p>
+  </div>
+
+</div>

@@ -1,4 +1,8 @@
-<div class="app-layout">
+<!-- ──────────────────────────────────────────────────────────
+     Layout privado (dashboard, docentes, …).
+     En /login no se renderiza nada de esto — solo el outlet.
+────────────────────────────────────────────────────────── -->
+<div class="app-layout" *ngIf="mostrarShell(); else publicLayout">
 
   <!-- Sidebar -->
   <aside class="app-sidebar">
@@ -7,7 +11,7 @@
       Tutorías UNPA
     </div>
 
-    <mat-nav-list>
+    <mat-nav-list class="sidebar-nav">
       <a mat-list-item *ngFor="let item of menuItems"
          [routerLink]="item.link"
          routerLinkActive="active-link">
@@ -15,6 +19,27 @@
         <span matListItemTitle>{{ item.label }}</span>
       </a>
     </mat-nav-list>
+
+    <!-- Usuario + logout al fondo del sidebar -->
+    <div class="sidebar-footer" *ngIf="usuario() as u">
+      <div class="user-chip">
+        <div class="user-avatar">
+          {{ (u.nombre || u.correo).charAt(0).toUpperCase() }}
+        </div>
+        <div class="user-info">
+          <div class="user-name">{{ u.nombre || 'Administrador' }}</div>
+          <div class="user-role">{{ u.rol }}</div>
+        </div>
+      </div>
+
+      <button mat-button
+              class="logout-btn"
+              type="button"
+              (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
   </aside>
 
   <!-- Contenido principal -->
@@ -29,7 +54,7 @@
         <select class="periodo-select"
                 [value]="periodoActivo"
                 (change)="cambiarPeriodo($any($event.target).value)">
-          <option *ngFor="let p of periodos" [value]="p">{{ p }}</option>
+          <option *ngFor="let p of periodos" [value]="p" [selected]="p === periodoActivo">{{ p }}</option>
         </select>
       </div>
     </nav>
@@ -41,3 +66,10 @@
 
   </div>
 </div>
+
+<!-- ──────────────────────────────────────────────────────────
+     Layout público (solo /login).
+────────────────────────────────────────────────────────── -->
+<ng-template #publicLayout>
+  <router-outlet></router-outlet>
+</ng-template>

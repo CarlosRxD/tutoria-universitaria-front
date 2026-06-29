@@ -163,7 +163,49 @@ export class AsignacionesComponent implements OnInit, OnDestroy {
     return 'aleatorio';
   }
 
+  descargarOficiosMasivo(): void {
+    this.procesando = true;
+    this.notificacion.info('Generando ZIP de oficios, espera un momento…');
 
+    this.archivoService.descargarOficiosZip(this.periodo).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Oficios_Tutorados_${this.periodo}.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.notificacion.exito('ZIP de oficios descargado correctamente');
+        this.procesando = false;
+      },
+      error: () => {
+        this.notificacion.error('Error al generar el ZIP de oficios');
+        this.procesando = false;
+      }
+    });
+  }
+
+  descargarConstanciasMasivo(): void {
+    this.procesando = true;
+    this.notificacion.info('Generando ZIP de constancias, espera un momento…');
+
+    this.archivoService.descargarConstanciasZip(this.periodo).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Constancias_${this.periodo}.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.notificacion.exito('ZIP de constancias descargado correctamente');
+        this.procesando = false;
+      },
+      error: () => {
+        this.notificacion.error('Error al generar el ZIP de constancias');
+        this.procesando = false;
+      }
+    });
+  }
 
   enviarTodosOficios(): void {
     this.procesando = true;

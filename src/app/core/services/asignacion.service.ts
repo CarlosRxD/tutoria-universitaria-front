@@ -34,10 +34,14 @@ export class AsignacionService {
   }
 
   solicitarTutor(solicitud: SolicitudTutorRequest): Observable<string> {
-    return this.http.post<string>(`${this.url}/solicitar`, solicitud);
+    // Backend devuelve texto plano, no JSON → forzar responseType='text'
+    return this.http.post(`${this.url}/solicitar`, solicitud, { responseType: 'text' });
   }
 
   procesarAsignaciones(periodo: string): Observable<string> {
-    return this.http.post<string>(`${this.url}/procesar/${periodo}`, {});
+    // Backend devuelve texto plano ("Asignaciones procesadas exitosamente…"), no JSON.
+    // Sin responseType:'text', HttpClient trata de parsear como JSON y cae al error callback
+    // aunque el servidor haya respondido 200 OK.
+    return this.http.post(`${this.url}/procesar/${periodo}`, {}, { responseType: 'text' });
   }
 }
